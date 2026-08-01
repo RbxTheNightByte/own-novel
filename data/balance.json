@@ -1,0 +1,12 @@
+{
+  "title": "Thresholds: The Long Hall gameplay balance",
+  "roomsPerRun": 42,
+  "checkpointsEveryDoors": 10,
+  "flashlightDrainPerSecond": 2.6,
+  "entities": {
+    "breaker": { "counterplay": "hide during flicker warning", "firstDoor": 5 },
+    "lurker": { "counterplay": "hold flashlight beam on entity", "firstDoor": 6 },
+    "gaze": { "counterplay": "look away", "firstDoor": 8 },
+    "smile": { "counterplay": "sprint through chase rooms", "scriptedDoors": [12, 27, 38] }
+  }
+}

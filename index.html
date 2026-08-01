@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Thresholds: The Long Hall</title>
+  <meta name="description" content="A polished browser horror game of procedural rooms, hiding, keys, entities, and oppressive ambience." />
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <div id="app" class="app">
+    <canvas id="gameCanvas" aria-label="First-person horror game viewport"></canvas>
+
+    <div id="bootScreen" class="boot screen active">
+      <div class="boot-logo">THRESHOLDS</div>
+      <div class="boot-subtitle">The Long Hall</div>
+      <div class="loading-bar"><span id="loadingFill"></span></div>
+      <p id="loadingText">Preparing the hotel...</p>
+    </div>
+
+    <main id="mainMenu" class="menu screen">
+      <section class="panel title-panel">
+        <p class="eyebrow">procedural horror</p>
+        <h1>Thresholds</h1>
+        <h2>The Long Hall</h2>
+        <p class="menu-copy">Listen before you open. Hide when the lights panic. Do not stare back.</p>
+        <div class="menu-actions">
+          <button id="newGameBtn" class="primary">New Run</button>
+          <button id="continueBtn">Continue</button>
+          <button id="settingsBtn">Settings</button>
+        </div>
+        <div class="menu-hints">
+          <span>WASD move</span><span>Mouse look</span><span>E interact</span><span>Shift sprint</span><span>F flashlight</span>
+        </div>
+      </section>
+    </main>
+
+    <section id="hud" class="hud hidden" aria-live="polite">
+      <div class="topline">
+        <div id="doorCounter" class="door-counter">Door 000</div>
+        <div id="objective" class="objective">Find the next numbered door.</div>
+        <div id="fpsCounter" class="fps hidden">0 FPS</div>
+      </div>
+      <div class="meters">
+        <div class="meter health"><label>Health</label><span><i id="healthFill"></i></span></div>
+        <div class="meter stamina"><label>Stamina</label><span><i id="staminaFill"></i></span></div>
+        <div class="meter battery"><label>Battery</label><span><i id="batteryFill"></i></span></div>
+      </div>
+      <div id="inventory" class="inventory"></div>
+      <div id="prompt" class="prompt hidden"></div>
+      <div id="subtitle" class="subtitle hidden"></div>
+      <div class="crosshair"><span></span></div>
+      <div id="damageOverlay" class="damage-overlay"></div>
+      <div id="hideOverlay" class="hide-overlay hidden"><span></span><span></span><span></span></div>
+      <div id="chaseBanner" class="chase-banner hidden">RUN</div>
+    </section>
+
+    <section id="pauseMenu" class="pause screen">
+      <div class="panel compact">
+        <p class="eyebrow">paused</p>
+        <h2>The hall waits.</h2>
+        <button id="resumeBtn" class="primary">Resume</button>
+        <button id="pauseSettingsBtn">Settings</button>
+        <button id="saveQuitBtn">Save & Quit</button>
+      </div>
+    </section>
+
+    <section id="settingsPanel" class="settings screen">
+      <div class="panel settings-card">
+        <p class="eyebrow">settings</p>
+        <h2>Calibrate the Fear</h2>
+        <label>Master Volume <input id="volumeSlider" type="range" min="0" max="1" step="0.01" /></label>
+        <label>Mouse Sensitivity <input id="sensitivitySlider" type="range" min="0.0008" max="0.006" step="0.0001" /></label>
+        <label>Render Scale <input id="renderScaleSlider" type="range" min="0.55" max="1" step="0.05" /></label>
+        <label class="check"><input id="motionToggle" type="checkbox" /> Camera shake and sway</label>
+        <label class="check"><input id="flickerToggle" type="checkbox" /> Reduced flashing</label>
+        <label class="check"><input id="subtitleToggle" type="checkbox" /> Subtitles</label>
+        <label class="check"><input id="fpsToggle" type="checkbox" /> Show FPS</label>
+        <div class="menu-actions row">
+          <button id="settingsBackBtn" class="primary">Back</button>
+          <button id="resetSaveBtn" class="danger">Delete Save</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="deathScreen" class="death screen">
+      <div class="panel death-card">
+        <p class="eyebrow">you died</p>
+        <h2 id="deathTitle">The hall claimed you.</h2>
+        <p id="deathCause"></p>
+        <p id="deathTip" class="tip"></p>
+        <div class="menu-actions row">
+          <button id="respawnBtn" class="primary">Respawn at Checkpoint</button>
+          <button id="deathMenuBtn">Main Menu</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="scripts/utils.js"></script>
+  <script src="scripts/data.js"></script>
+  <script src="scripts/save.js"></script>
+  <script src="scripts/audio.js"></script>
+  <script src="scripts/input.js"></script>
+  <script src="scripts/procedural.js"></script>
+  <script src="scripts/world.js"></script>
+  <script src="scripts/player.js"></script>
+  <script src="scripts/entities.js"></script>
+  <script src="scripts/renderer.js"></script>
+  <script src="scripts/ui.js"></script>
+  <script src="scripts/game.js"></script>
+</body>
+</html>
