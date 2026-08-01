@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ECHOES // THE LAST PAGE — A Dark Visual Novel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <!-- Grain and global FX -->
+  <div id="global-fx">
+    <div class="grain"></div>
+    <div class="vignette"></div>
+    <div class="scanlines"></div>
+    <div id="chromatic"></div>
+  </div>
+
+  <!-- Backgrounds -->
+  <div id="bg-layer">
+    <img id="bg-current" class="bg-img active" src="assets/bg_rainy_city.jpg" alt="">
+    <img id="bg-next" class="bg-img" src="" alt="">
+    <canvas id="particle-canvas"></canvas>
+    <div id="bg-tint"></div>
+  </div>
+
+  <!-- Characters -->
+  <div id="char-layer">
+    <div class="char-slot left" id="char-left">
+      <img class="char-sprite" alt="">
+      <div class="char-shadow"></div>
+    </div>
+    <div class="char-slot center" id="char-center">
+      <img class="char-sprite" alt="">
+      <div class="char-shadow"></div>
+    </div>
+    <div class="char-slot right" id="char-right">
+      <img class="char-sprite" alt="">
+      <div class="char-shadow"></div>
+    </div>
+  </div>
+
+  <!-- CG / Event layer -->
+  <div id="cg-layer" class="hidden">
+    <img id="cg-img" src="" alt="">
+    <div id="cg-caption"></div>
+  </div>
+
+  <!-- Flash / shake overlay -->
+  <div id="flash-layer"></div>
+
+  <!-- UI -->
+  <div id="ui-layer">
+    <!-- Top bar -->
+    <div id="top-bar">
+      <div class="top-left">
+        <span id="chapter-indicator">PROLOGUE // RAIN</span>
+        <div id="sanity-wrap" title="Sanity">
+          <div class="sanity-label">SANITY</div>
+          <div class="sanity-bar"><div id="sanity-fill" style="width: 85%"></div></div>
+          <div id="sanity-value">85%</div>
+        </div>
+      </div>
+      <div class="top-right">
+        <button class="icon-btn" id="btn-history" title="History [H]"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8V3h5l-1.26 1.26A7 7 0 1 1 3 12z"/><path d="M12 7v5l3 3"/></svg></button>
+        <button class="icon-btn" id="btn-save" title="Quick Save [F5]"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg></button>
+        <button class="icon-btn" id="btn-load" title="Quick Load [F9]"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="M9 15l3 3 3-3"/></svg></button>
+        <button class="icon-btn" id="btn-prefs" title="Preferences [P]"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg></button>
+        <button class="icon-btn" id="btn-hide" title="Hide UI [Space]"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        <button class="icon-btn danger" id="btn-menu" title="Menu [Esc]"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+      </div>
+    </div>
+
+    <!-- Dialogue -->
+    <div id="dialogue-wrap">
+      <div id="nameplate"><span id="speaker-name">ELARA</span><span id="speaker-sub"></span></div>
+      <div id="dialogue-box">
+        <div id="dialogue-text"></div>
+        <div id="dialogue-next" class="blink">▼</div>
+      </div>
+    </div>
+
+    <!-- Choices -->
+    <div id="choice-wrap" class="hidden">
+      <div id="choice-list"></div>
+      <div id="choice-hint">Your choice will alter memory and sanity.</div>
+    </div>
+
+    <!-- Auto / Skip indicators -->
+    <div id="mode-indicators">
+      <div id="auto-ind" class="mode-badge hidden"><span>AUTO</span><div class="pulse"></div></div>
+      <div id="skip-ind" class="mode-badge hidden"><span>SKIPPING</span><div class="pulse fast"></div></div>
+    </div>
+  </div>
+
+  <!-- Main Menu -->
+  <div id="main-menu" class="menu-screen">
+    <div class="menu-bg-slideshow">
+      <img class="menu-bg active" src="assets/bg_rainy_city.jpg" alt="">
+      <img class="menu-bg" src="assets/bg_library.jpg" alt="">
+      <img class="menu-bg" src="assets/bg_void.jpg" alt="">
+    </div>
+    <div class="menu-overlay"></div>
+    <div class="menu-content">
+      <div class="logo-wrap">
+        <div class="logo-eyebrow">A DARK INTERACTIVE NOVELETTE // ARCHIVE NO. 019</div>
+        <h1 class="logo-title"><span class="thin">ECHOES</span> <span class="sep">//</span> <span class="bold">THE LAST PAGE</span></h1>
+        <div class="logo-sub">Some stories don't want to be read. Some want to read you.</div>
+        <div class="sanity-preview">CURRENT SANITY: <span id="menu-sanity">???</span></div>
+      </div>
+      <nav class="menu-nav">
+        <button class="menu-btn primary" id="m-continue"><span class="btn-num">01</span><span class="btn-label">CONTINUE</span><span class="btn-desc">resume archive</span></button>
+        <button class="menu-btn" id="m-new"><span class="btn-num">02</span><span class="btn-label">NEW CASE FILE</span><span class="btn-desc">begin investigation</span></button>
+        <button class="menu-btn" id="m-load"><span class="btn-num">03</span><span class="btn-label">LOAD MEMORY</span><span class="btn-desc">12 slots + auto</span></button>
+        <button class="menu-btn" id="m-gallery"><span class="btn-num">04</span><span class="btn-label">GALLERY / EVIDENCE</span><span class="btn-desc">cgs & endings</span></button>
+        <button class="menu-btn" id="m-prefs"><span class="btn-num">05</span><span class="btn-label">PREFERENCES</span><span class="btn-desc">calibrate interface</span></button>
+        <button class="menu-btn" id="m-about"><span class="btn-num">06</span><span class="btn-label">FILE DOSSIER</span><span class="btn-desc">about & controls</span></button>
+      </nav>
+      <div class="menu-footer">
+        <div class="footer-left">ENGINE v0.9 DARK / BUILT FOR THE VOID / ALL PROGRESS AUTO-SAVED</div>
+        <div class="footer-right">PRESS [ESC] ANYTIME • [H] HIDE HUD • [F5]/[F9] QUICK SAVE/LOAD</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generic Overlay -->
+  <div id="overlay" class="hidden"></div>
+
+  <!-- Save / Load Screen -->
+  <div id="save-screen" class="modal-screen hidden">
+    <div class="modal-header">
+      <h2>MEMORY ARCHIVE</h2>
+      <div class="modal-tabs">
+        <button class="tab active" data-tab="save">SAVE</button>
+        <button class="tab" data-tab="load">LOAD</button>
+        <button class="tab" data-tab="auto">AUTO</button>
+      </div>
+      <button class="close-modal">✕</button>
+    </div>
+    <div class="save-grid" id="save-grid"></div>
+    <div class="modal-footer">CLICK SLOT TO SAVE • RIGHT CLICK TO DELETE • SLOTS ARE ENCRYPTED LOCALLY</div>
+  </div>
+
+  <!-- Preferences -->
+  <div id="prefs-screen" class="modal-screen hidden">
+    <div class="modal-header">
+      <h2>PREFERENCES / CALIBRATION</h2>
+      <div class="modal-tabs" id="prefs-tabs">
+        <button class="tab active" data-ptab="display">DISPLAY</button>
+        <button class="tab" data-ptab="audio">AUDIO</button>
+        <button class="tab" data-ptab="game">GAMEPLAY</button>
+        <button class="tab" data-ptab="access">ACCESS</button>
+      </div>
+      <button class="close-modal">✕</button>
+    </div>
+    <div class="prefs-body">
+      <div class="prefs-panel active" id="panel-display">
+        <div class="pref-group">
+          <h3>VISUAL</h3>
+          <label class="pref-row"><span>Fullscreen</span><button class="toggle" id="pref-fullscreen">OFF</button></label>
+          <label class="pref-row"><span>Background Blur</span><input type="range" id="pref-blur" min="0" max="10" value="2"><span class="value" id="val-blur">2</span></label>
+          <label class="pref-row"><span>Transition Speed</span><input type="range" id="pref-trans" min="0" max="100" value="60"><span class="value" id="val-trans">60</span></label>
+          <label class="pref-row"><span>Window Opacity</span><input type="range" id="pref-opacity" min="20" max="100" value="88"><span class="value" id="val-opacity">88%</span></label>
+          <label class="pref-row"><span>Screenshake</span><button class="toggle on" id="pref-shake">ON</button></label>
+          <label class="pref-row"><span>Film Grain</span><button class="toggle on" id="pref-grain">ON</button></label>
+          <label class="pref-row"><span>Chromatic Aberration</span><button class="toggle on" id="pref-chromatic">ON</button></label>
+          <label class="pref-row"><span>Vignette Intensity</span><input type="range" id="pref-vignette" min="0" max="100" value="70"><span class="value" id="val-vignette">70</span></label>
+        </div>
+        <div class="pref-group">
+          <h3>INTERFACE</h3>
+          <label class="pref-row"><span>Dialogue Font Size</span><input type="range" id="pref-fontsize" min="14" max="24" value="18"><span class="value" id="val-fontsize">18px</span></label>
+          <label class="pref-row"><span>Show Sanity Meter</span><button class="toggle on" id="pref-sanity">ON</button></label>
+          <label class="pref-row"><span>Show Chapter Title</span><button class="toggle on" id="pref-chapter">ON</button></label>
+        </div>
+      </div>
+      <div class="prefs-panel" id="panel-audio">
+        <div class="pref-group">
+          <h3>MIXER</h3>
+          <label class="pref-row"><span>Master Volume</span><input type="range" id="pref-master" min="0" max="100" value="80"><span class="value" id="val-master">80</span></label>
+          <label class="pref-row"><span>BGM / Ambient</span><input type="range" id="pref-bgm" min="0" max="100" value="70"><span class="value" id="val-bgm">70</span></label>
+          <label class="pref-row"><span>SFX</span><input type="range" id="pref-sfx" min="0" max="100" value="85"><span class="value" id="val-sfx">85</span></label>
+          <label class="pref-row"><span>Voice / Whispers</span><input type="range" id="pref-voice" min="0" max="100" value="75"><span class="value" id="val-voice">75</span></label>
+          <label class="pref-row"><span>Rain & Texture Enhancer</span><button class="toggle on" id="pref-rainfx">ON</button></label>
+          <button class="test-btn" id="test-audio">▸ TEST AUDIO LANDSCAPE</button>
+        </div>
+      </div>
+      <div class="prefs-panel" id="panel-game">
+        <div class="pref-group">
+          <h3>TEXT FLOW</h3>
+          <label class="pref-row"><span>Text Speed</span><input type="range" id="pref-textspeed" min="0" max="100" value="45"><span class="value" id="val-textspeed">45</span></label>
+          <label class="pref-row"><span>Auto Play Speed</span><input type="range" id="pref-autospeed" min="1" max="10" value="4"><span class="value" id="val-autospeed">4</span></label>
+          <label class="pref-row"><span>Auto After Choices</span><button class="toggle" id="pref-autochoice">OFF</button></label>
+          <label class="pref-row"><span>Skip Unread Text</span><button class="toggle" id="pref-skipunread">OFF</button></label>
+          <label class="pref-row"><span>Skip Transition Speed</span><input type="range" id="pref-skipspeed" min="1" max="10" value="8"><span class="value" id="val-skipspeed">8x</span></label>
+          <label class="pref-row"><span>Confirm Exit</span><button class="toggle on" id="pref-confirm">ON</button></label>
+        </div>
+      </div>
+      <div class="prefs-panel" id="panel-access">
+        <div class="pref-group">
+          <h3>ACCESSIBILITY & SAFETY</h3>
+          <label class="pref-row"><span>Dyslexia Friendly Font</span><button class="toggle" id="pref-dyslexia">OFF</button></label>
+          <label class="pref-row"><span>Large Text Mode</span><button class="toggle" id="pref-large">OFF</button></label>
+          <label class="pref-row"><span>High Contrast</span><button class="toggle" id="pref-contrast">OFF</button></label>
+          <label class="pref-row"><span>Reduce Motion</span><button class="toggle" id="pref-reduce">OFF</button></label>
+          <label class="pref-row"><span>Disable Gore / Blood FX</span><button class="toggle" id="pref-gore">OFF</button></label>
+          <p class="pref-note">Dark visual novel contains: psychological horror, body horror (toggleable), eye strain effects, existential dread. Contains no jump scare audio above safe threshold. All effects respect Reduce Motion.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- History -->
+  <div id="history-screen" class="modal-screen hidden">
+    <div class="modal-header"><h2>MEMORY LOG // LAST 120 LINES</h2><button class="close-modal">✕</button></div>
+    <div id="history-list"></div>
+  </div>
+
+  <!-- Gallery -->
+  <div id="gallery-screen" class="modal-screen hidden">
+    <div class="modal-header"><h2>EVIDENCE GALLERY / UNLOCKED CGs & ENDINGS</h2><button class="close-modal">✕</button></div>
+    <div id="gallery-grid"></div>
+    <div id="gallery-endings"><h3>ENDINGS DISCOVERED</h3><div id="endings-list"></div></div>
+  </div>
+
+  <!-- About / Dossier -->
+  <div id="about-screen" class="modal-screen hidden">
+    <div class="modal-header"><h2>DOSSIER // CASE FILE 019: ECHOES</h2><button class="close-modal">✕</button></div>
+    <div style="flex:1;overflow:auto;padding:22px;display:grid;grid-template-columns:1fr 1fr;gap:18px" id="about-body-wrap">
+      <div class="pref-group">
+        <h3>PREMISE</h3>
+        <p style="font-family:var(--body);line-height:1.6;color:var(--text-dim);font-size:15px">
+          Ashford has rained for 11 days. Your sister Mira vanished leaving a ledger with cut pages. The Redacted Library collects discarded memories — and it has filed Mira under <i>unwritten</i>.<br><br>
+          You play as Elara Voss, archivist-turned-investigator, with a sanity meter that bleeds into visuals, choice consequences, and a companion who may be a memory that learned to walk.
+        </p>
+        <h3 style="margin-top:18px">FEATURES IMPLEMENTED</h3>
+        <ul style="font-family:var(--mono);font-size:11px;line-height:1.8;color:var(--text-ghost);list-style:none;padding:0">
+          <li>▸ Cinematic dark VN aesthetic + grain, vignette, chromatic, scanlines</li>
+          <li>▸ Branching narrative (30+ nodes, 5 endings: LIBRARIAN / CO-AUTHOR / OBLIVION / SEVERANCE / SECRET ARCHIVE & BLOOD)</li>
+          <li>▸ Sanity & Trust systems altering dialogue & ending eligibility</li>
+          <li>▸ Full engine: typewriter, auto, skip, history, hide UI, particles</li>
+          <li>▸ 12 save slots + auto + quick save [F5]/[F9] + localStorage</li>
+          <li>▸ Gallery with CG unlock + ending codex</li>
+          <li>▸ Preferences: 22 toggles (display, audio, gameplay, accessibility)</li>
+          <li>▸ Procedural WebAudio ambient + SFX, rain/dust/void particles</li>
+          <li>▸ Accessibility: dyslexia font, large text, high contrast, reduce motion, gore toggle</li>
+          <li>▸ Keyboard: Space/Enter advance, H hide, Esc menu, P prefs, F5/F9 save/load, Ctrl skip</li>
+        </ul>
+      </div>
+      <div class="pref-group">
+        <h3>CONTROLS & TECH</h3>
+        <p style="font-family:var(--mono);font-size:11px;line-height:1.7;color:var(--text-dim)">
+          ENGINE: Vanilla JS ES Modules, no dependencies. Custom particle system, CSS 3D transitions, backdrop-filter glass.<br><br>
+          AUDIO: WebAudio API — procedural drones per location (rain noise via buffer, beating for hospital, etc.)<br><br>
+          VISUALS: Generated dark anime sprites & BGs, Ken Burns, glitch, screenshake, flash layers.<br><br>
+          CODE STRUCTURE:<br>
+          - index.html = UI shell<br>
+          - style.css = 700+ lines dark theme system<br>
+          - story.js = declarative nodes, flags, conditions<br>
+          - engine.js = VNEngine + Audio + Particles<br><br>
+        </p>
+        <h3>CONTENT WARNINGS</h3>
+        <p style="font-family:var(--body);font-style:italic;color:var(--text-ghost);line-height:1.5;font-size:13px">
+          Psychological horror, themes of memory loss, dissociation, depression allegory, mild body horror (toggleable), existential dread. No jumpscare loudness >85dB. All flashing respects reduce-motion and can be disabled.
+        </p>
+        <div style="margin-top:16px;display:flex;gap:8px">
+          <button class="test-btn" style="flex:1" id="about-start">▸ START INVESTIGATION</button>
+          <button class="test-btn" style="flex:1" id="about-reset">RESET ALL MEMORY (LOCALSTORAGE)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notif -->
+  <div id="notif-wrap"></div>
+
+  <!-- Black fader -->
+  <div id="fader"></div>
+</div>
+
+<script type="module" src="engine.js"></script>
+</body>
+</html>
